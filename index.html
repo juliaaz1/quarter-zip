@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarter Zip: out-call the group chat</title>
+<meta name="description" content="Quarter Zip: free to play. Calls on crypto prices, played with credits. Beat your friends, read the room, climb the monthly season and make Finals Weekend. Join the waitlist: everyone on it gets in on launch day. iPhone first. 18+.">
+<meta property="og:title" content="Quarter Zip: out-call the group chat">
+<meta property="og:description" content="Skip the portfolio. Out-call the group chat. Make the Finals. Free to play. Join the waitlist.">
+<!-- When the domain is live, make this absolute, e.g. https://YOURDOMAIN/media/og-image.jpg -->
+<meta property="og:image" content="media/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#090d13">
+<link rel="icon" type="image/png" href="media/favicon.png">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: dark; --bg: #090d13; --raise: #151c27; --line: #263244; --amber: #ffb000; --green: #21e07a; --red: #ff4c5e; --gold: #f5c842; --ink: #edf2f7; --muted: #9aa8ba; --display: Anton, Impact, "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--amber); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.big2 { font: 400 clamp(44px, 5.6vw, 76px)/1 var(--display); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<style>
+.ticker { display: flex; overflow: hidden; background: #04070b; border-bottom: 1px solid var(--line); font: 700 14px/1 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+.ticker b { flex: none; background: var(--amber); color: #090d13; padding: 11px 14px; z-index: 1; }
+.ticker .run { display: flex; flex: none; animation: run 45s linear infinite; }
+.ticker span { padding: 11px 16px; white-space: nowrap; }
+.ticker i { font-style: normal; }
+.up { color: var(--green); } .dn { color: var(--red); }
+@keyframes run { to { transform: translateX(-50%); } }
+</style>
+<div class="ticker" aria-hidden="true"><b>QZ MKT</b><div class="run" id="tape"></div></div>
+
+<style>
+.hero { padding: 40px 0 0; }
+.hero .bar { display: flex; align-items: center; gap: 14px; }
+.mark { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--amber); color: #090d13; font: 400 23px/1 var(--display); flex: none; }
+.hero .bar p { color: var(--muted); font-weight: 600; }
+.hero h1 { font: 400 min(calc((100vw - 48px) / 4.7), 248px)/.86 var(--display); letter-spacing: .005em; margin: 22px 0 26px; white-space: nowrap; }
+.hero .row { display: flex; flex-wrap: wrap; gap: 20px 56px; align-items: end; justify-content: space-between; padding-bottom: 36px; }
+.tag { font: 800 clamp(24px, 3vw, 36px)/1.15 Inter, sans-serif; letter-spacing: -.01em; }
+.tag span { display: block; color: var(--muted); }
+.tag b { display: block; color: var(--green); font-weight: 800; }
+.tag b .nw { display: inline; color: inherit; white-space: nowrap; }
+.side { flex: 0 1 440px; display: flex; flex-direction: column; gap: 16px; }
+.side p { color: var(--muted); }
+.drop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 999px; background: var(--green); color: #04110a; font: 800 16px/1 Inter, sans-serif; text-decoration: none; }
+.btn:hover { filter: brightness(1.08); }
+.side p.soon { color: var(--amber); font-weight: 700; }
+.join { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; }
+.join label { font-size: 14px; font-weight: 600; color: var(--muted); }
+.join label[for=j-email] { grid-column: 1; grid-row: 1; } .join label[for=j-state] { grid-column: 2; grid-row: 1; }
+.join input, .join select { min-height: 50px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: 16px Inter, sans-serif; }
+.join input::placeholder { color: #8291a5; }
+.join .btn, .join .note, .join .status { grid-column: 1 / -1; }
+.join .btn { border: 0; cursor: pointer; }
+.join .note { font-size: 14px; }
+.hp { position: absolute; left: -9999px; }
+.status { font-size: 15px; min-height: 1.4em; color: var(--muted); }
+.status.err { color: var(--red); }
+.joined { display: flex; flex-direction: column; gap: 10px; }
+.joined .ok { color: var(--green); font-weight: 800; font-size: 20px; }
+.invite { display: flex; gap: 8px; flex-wrap: wrap; }
+.invite input { flex: 1 1 220px; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: 15px Inter, sans-serif; }
+.invite .btn { border: 0; cursor: pointer; }
+@media (max-width: 420px) { .join { grid-template-columns: minmax(0, 1fr); } .join label[for=j-state] { grid-column: 1; grid-row: auto; } }
+.age { display: inline-grid; place-items: center; min-width: 44px; height: 30px; padding: 0 8px; border: 2px solid var(--muted); border-radius: 8px; color: var(--ink); font-weight: 800; font-size: 14px; }
+.film { position: relative; aspect-ratio: 16 / 9; background: #04070b; border-top: 3px solid var(--amber); }
+.film video, .film img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.film-note { color: var(--muted); font-size: 15px; padding: 12px 0 0; }
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="bar"><span class="mark" aria-hidden="true">QZ</span><p>Free to play. iPhone first. Waitlist now.</p></div>
+    <h1>QUARTER ZIP</h1>
+    <div class="row">
+      <p class="tag"><span>Skip the portfolio.</span><b>Out-call the group chat. <span class="nw">Make the Finals.</span></b></p>
+      <div class="side">
+        <p>Calls on crypto prices, played with credits. Beat your friends in brackets, read the room, and climb the monthly season for a shot at Finals Weekend. There’s always a game, whether or not your friends are online.</p>
+        <form class="join" id="join" novalidate hidden>
+          <label class="hp" aria-hidden="true">Leave blank <input name="website" tabindex="-1" autocomplete="off"></label>
+          <label for="j-email">Email</label>
+          <input id="j-email" type="email" name="email" required autocomplete="email" placeholder="you@email.com">
+          <label for="j-state">State</label>
+          <select id="j-state" name="state" required><option value="">Choose your state</option><option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option><option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option><option>District of Columbia</option><option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option><option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option><option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option><option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option><option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option><option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option><option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option><option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option><option>South Carolina</option><option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option><option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option><option value="outside-us">Outside the US</option></select>
+          <button class="btn" type="submit">Join the waitlist</button>
+          <p class="note">Everyone on the list gets in on launch day. Quarter Zip opens state by state. <a href="privacy.html">Privacy policy</a>.</p>
+          <p class="status" role="status"></p>
+        </form>
+        <div class="joined" id="joined" hidden>
+          <p class="ok">You’re on the list.</p>
+          <p>Send your group chat this link. Friends who join with it get in together with you.</p>
+          <div class="invite"><input id="invite-url" readonly aria-label="Your invite link"><button class="btn" type="button" id="copy">Copy link</button></div>
+        </div>
+        <div class="drop">
+          <p class="soon" id="drop-soon">The waitlist opens soon. Everyone on it gets in on launch day.</p>
+          <span class="age" aria-label="For ages 18 and over">18+</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="film">
+      <video id="qz-video" hidden controls playsinline preload="metadata" poster="media/qz-poster.jpg" aria-label="Quarter Zip promo video">
+        <source src="media/qz-landscape.mp4" type="video/mp4">
+      </video>
+      <img id="qz-still" src="media/qz-poster.jpg" alt="Quarter Zip on a phone: in a friend bracket semifinal, @diamond_hands beats @fully_vested 84 to 61 on the Desk Score after guessing that 80% of players would call UP. The room came in at 82%.">
+    </div>
+    <p class="film-note" id="film-note">The promo video goes here soon.</p>
+  </div>
+</header>
+
+<style>
+.story { padding: 96px 0 80px; }
+.story .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: start; }
+.story h2 { position: sticky; top: 40px; }
+.story h2 span { display: block; color: var(--green); }
+.thread { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; max-width: 560px; }
+.day { text-align: center; color: var(--muted); font-size: 13px; font-weight: 600; padding: 10px 0 6px; }
+.msg { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; }
+.msg > img { width: 40px; height: 40px; border-radius: 50%; grid-column: 1; grid-row: 1 / span 2; align-self: end; }
+.who { grid-column: 2; font-size: 13px; color: var(--muted); font-weight: 600; padding: 0 0 4px 14px; }
+.body { grid-column: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.bubble { background: var(--raise); border-radius: 20px 20px 20px 6px; padding: 10px 16px; max-width: 100%; }
+.att { display: flex; gap: 8px; flex-wrap: wrap; }
+.att img { display: block; border-radius: 18px; border: 1px solid var(--line); background: var(--raise); width: 190px; height: 238px; object-fit: cover; object-position: 50% 30%; }
+.qz { margin-left: 50px; border: 2px solid var(--amber); border-radius: 18px; padding: 14px 16px; background: #120f05; }
+.qz p:first-child { display: flex; align-items: center; gap: 8px; color: var(--amber); font-weight: 800; font-size: 14px; margin-bottom: 6px; }
+.qz .mark { width: 24px; height: 24px; border-radius: 6px; font-size: 13px; }
+.qz small { display: block; color: var(--green); font-weight: 700; font-size: 14px; margin-top: 6px; }
+@media (max-width: 860px) { .story { padding-top: 72px; } .story .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; } .story h2 { position: static; } .att img { width: 150px; height: 188px; } }
+</style>
+<main>
+<section class="story">
+  <div class="wrap">
+    <h2 class="big2">Every group chat has a guy who “called it.”<span>Now he can prove it.</span></h2>
+    <ol class="thread" aria-label="Group chat">
+      <li class="qz"><p><span class="mark" aria-hidden="true">QZ</span>Friend group</p><p>@cope_capital made a friend group: the boys. Everyone added by QR code. Group chat is free.</p><small>4 friends · 3 online</small></li>
+      <li class="day">the boys · Today 8:02 AM</li>
+      <li class="msg"><img src="media/avatar-hoodie.webp" alt=""><p class="who">@diamond_hands</p><div class="body"><p class="bubble">called it.</p></div></li>
+      <li class="msg"><img src="media/avatar-vest.webp" alt=""><p class="who">@fully_vested</p><div class="body"><p class="bubble">you did NOT call it</p></div></li>
+      <li class="msg"><img src="media/avatar-hoodie.webp" alt=""><p class="who">@diamond_hands</p><div class="body"><p class="bubble">i literally called it at brunch</p></div></li>
+      <li class="msg"><img src="media/avatar-blazer.webp" alt=""><p class="who">@bonus_szn</p><div class="body"><p class="bubble">source?</p></div></li>
+      <li class="msg"><img src="media/avatar-host.webp" alt=""><p class="who">@cope_capital</p><div class="body"><p class="bubble">ok prove it</p></div></li>
+      <li class="qz"><p><span class="mark" aria-hidden="true">QZ</span>Friend bracket</p><p>@cope_capital started a private knockout for the boys.</p><small>4 of 4 friends joined</small></li>
+      <li class="msg"><img src="media/avatar-vest.webp" alt=""><p class="who">@fully_vested</p><div class="body"><div class="att"><img src="media/guy-vest.jpg" width="190" height="238" loading="lazy" alt="Photo: him in a fleece vest, iced coffee in one hand and his phone in the other, in a coffee shop."></div><p class="bubble">in line for coffee. this will take two minutes</p></div></li>
+      <li class="msg"><img src="media/avatar-hoodie.webp" alt=""><p class="who">@diamond_hands</p><div class="body"><div class="att"><img src="media/guy-hoodie.jpg" width="190" height="238" loading="lazy" alt="Photo: him in a green hoodie on his couch, phone in hand."></div><p class="bubble">take your time. i’m on the couch</p></div></li>
+      <li class="msg"><img src="media/avatar-hoodie.webp" alt=""><p class="who">@diamond_hands</p><div class="body"><p class="bubble">84 to 61. i said 80% of the room would call UP. it was 82</p></div></li>
+      <li class="msg"><img src="media/avatar-vest.webp" alt=""><p class="who">@fully_vested</p><div class="body"><p class="bubble">i’m fine</p></div></li>
+      <li class="msg"><img src="media/avatar-blazer.webp" alt=""><p class="who">@bonus_szn</p><div class="body"><div class="att"><img src="media/guy-blazer.jpg" width="190" height="238" loading="lazy" alt="Photo: him in a navy blazer with sunglasses on his head, at his office window."></div><p class="bubble">cute. i won the whole bracket between meetings</p></div></li>
+      <li class="msg"><img src="media/avatar-host.webp" alt=""><p class="who">@cope_capital</p><div class="body"><div class="att"><img src="media/guy-host.jpg" width="190" height="238" loading="lazy" alt="Photo: him in a backwards cap holding a microphone in his podcast studio."></div><p class="bubble">wait do i need a brokerage account for this. asking for the pod</p></div></li>
+      <li class="msg"><img src="media/avatar-blazer.webp" alt=""><p class="who">@bonus_szn</p><div class="body"><p class="bubble">no brokerage. it’s free. you call crypto prices with credits</p></div></li>
+      <li class="day">Friday 3:07 AM</li>
+      <li class="msg"><img src="media/avatar-vest.webp" alt=""><p class="who">@fully_vested</p><div class="body"><p class="bubble">can’t sleep. everyone’s offline</p><p class="bubble">played a ghost match instead. same stretch some guy ran at lunch. beat him by one</p></div></li>
+      <li class="day">Friday 8:15 AM</li>
+      <li class="msg"><img src="media/avatar-hoodie.webp" alt=""><p class="who">@diamond_hands</p><div class="body"><p class="bubble">you guys sleep? three quick duels with strangers before breakfast. i’m #3 in the season</p></div></li>
+      <li class="msg"><img src="media/avatar-host.webp" alt=""><p class="who">@cope_capital</p><div class="body"><p class="bubble">top 8 make Finals Weekend right?</p></div></li>
+      <li class="msg"><img src="media/avatar-hoodie.webp" alt=""><p class="who">@diamond_hands</p><div class="body"><p class="bubble">final’s sunday at 5. you can all watch me</p></div></li>
+      <li class="msg"><img src="media/avatar-host.webp" alt=""><p class="who">@cope_capital</p><div class="body"><p class="bubble">ok i’m in</p><p class="bubble">sent you all my waitlist link. we get in together on launch day</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.pair figure { margin: 0; }
+.pair figure img { display: block; width: 100%; height: auto; }
+.pair figcaption { color: var(--muted); font-size: 14px; margin-top: 12px; }
+.feature { padding: 80px 0 88px; }
+.feature .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.feature h2 { margin-bottom: 20px; }
+.feature p { color: var(--muted); max-width: 32em; }
+.feature p + p { margin-top: 14px; }
+.feature p b { color: var(--ink); }
+@media (max-width: 860px) { .feature .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
+.finals { border-top: 3px solid var(--gold); background: linear-gradient(#0d1016, #090d13 60%); }
+.finals h2 { color: var(--gold); }
+.finals .list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; max-width: 34em; }
+.finals .list li { color: var(--muted); padding-left: 18px; border-left: 3px solid var(--line); }
+.finals .list b { color: var(--ink); display: block; }
+.room { border-top: 1px solid var(--line); }
+</style>
+<section class="feature finals" aria-labelledby="finals-title">
+  <div class="wrap">
+    <div>
+      <h2 class="big2" id="finals-title">Seasons and Finals</h2>
+      <p>Every game you play counts toward a monthly season. Rank up all month and you could play for the title on Finals Weekend.</p>
+      <ul class="list">
+        <li><b>Monthly seasons</b>Play about 40 games in a month to qualify. Then you’re ranked by skill rating, where beating strong players counts for more.</li>
+        <li><b>Finals Weekend</b>A group stage on Saturday, with start times across US time zones. Then a live final on Sunday at 5 pm Pacific for the top 8, and everyone else can watch.</li>
+        <li><b>Friend groups</b>Your group gets its own season table, and the best groups win a team prize.</li>
+        <li><b>Cash prizes, later</b>In the beta, Finals are played for titles. Later, the Finals will have a cash prize, with prize amounts announced in the official rules before that season starts.</li>
+      </ul>
+    </div>
+    <div class="pair">
+      <figure><img src="media/app-season.webp" width="596" height="1240" loading="lazy" alt="December season screen: 42 of 40 games played, qualified, ranked by skill rating. @diamond_hands climbs to number 3, above the line where the top 8 make Finals Weekend."><figcaption>Climb the season all month.</figcaption></figure>
+      <figure><img src="media/app-finals.webp" width="596" height="1240" loading="lazy" alt="Finals Weekend screen: the live Sunday 5 pm Pacific final between @diamond_hands and @wen_lambo, friends cheering in the chat, and the friend group season table with the boys in second."><figcaption>Sunday’s live final, with your group watching.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="feature room" aria-labelledby="room-title">
+  <div class="wrap">
+    <div>
+      <h2 class="big2" id="room-title">Read the room</h2>
+      <p>Before every round, guess what share of players will call UP. Then everyone sees the split.</p>
+      <p>It’s skill against other people, and it’s how you out-call the group chat for real.</p>
+      <p>Every game is scored with the <b>Desk Score</b>: your result from your calls, plus up to 40% from Read the room.</p>
+    </div>
+    <div class="pair">
+      <figure><img src="media/app-readroom.webp" width="596" height="1240" loading="lazy" alt="Read the room screen: guess what share of players will call UP on bitcoin. The guess is 80% and the room comes in at 82% UP."><figcaption>Guess the split, then see it.</figcaption></figure>
+      <figure><img src="media/app-h2h.webp" width="596" height="1240" loading="lazy" alt="Friend bracket semifinal: @diamond_hands beats @fully_vested 84 to 61 on the Desk Score. He guessed 80% UP and the room came in at 82%."><figcaption>@diamond_hands 84, @fully_vested 61. He guessed 80% UP; the room said 82%.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<style>
+.modes { padding: 80px 0 88px; border-top: 1px solid var(--line); }
+.modes .head { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; margin-bottom: 36px; }
+.modes .head p { color: var(--muted); max-width: 30em; margin-top: 10px; }
+.arrows { display: flex; gap: 10px; }
+.arrows button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: 700 20px/1 Inter, sans-serif; cursor: pointer; }
+.arrows button:hover { border-color: var(--amber); }
+.strip { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 max(24px, calc((100vw - 1192px) / 2)) 12px; scroll-padding-inline: max(24px, calc((100vw - 1192px) / 2)); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.strip:focus-visible { outline-offset: -3px; }
+.mode { flex: 0 0 260px; scroll-snap-align: start; }
+.mode img { display: block; width: 100%; height: auto; margin-bottom: 18px; }
+.mode h3 { font: 400 32px/1.05 var(--display); letter-spacing: .01em; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mode h3 small { font: 700 12px/1 "JetBrains Mono", ui-monospace, monospace; color: var(--amber); border: 1px solid var(--amber); border-radius: 6px; padding: 5px 7px; }
+.mode p { color: var(--muted); font-size: 16px; }
+@media (max-width: 600px) { .mode { flex-basis: 220px; } }
+</style>
+<section class="modes" aria-labelledby="modes-title">
+  <div class="wrap head">
+    <div>
+      <h2 class="big2" id="modes-title">Ways to play</h2>
+      <p>There’s always a game, whether or not your friends are online. All of it is free to play.</p>
+    </div>
+    <div class="arrows"><button type="button" id="prev" aria-label="Previous">←</button><button type="button" id="next" aria-label="Next">→</button></div>
+  </div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Ways to play, scrolls sideways">
+    <article class="mode"><img src="media/app-friends.webp" width="596" height="1240" loading="lazy" alt="Friends screen: a QR code to add @diamond_hands, friends shown as in a round, in a tournament, online or away, and the friend group the boys with its group chat."><h3>Friends and groups</h3><p>Add friends by QR code and see who’s online, in a round or in a tournament. Start a friend group with free group chat.</p></article>
+    <article class="mode"><img src="media/app-bracket.webp" width="596" height="1240" loading="lazy" alt="Friend bracket screen: a private knockout for four friends, won by @bonus_szn."><h3>Friend bracket</h3><p>A private knockout for 4 or 8 friends. Settle it once and for all.</p></article>
+    <article class="mode"><img src="media/app-duel.webp" width="596" height="1240" loading="lazy" alt="Quick duel screen: @diamond_hands beats @wen_lambo 78 to 66 on the Desk Score."><h3>Quick duel</h3><p>A stranger at your level, any time. Scored on the Desk Score.</p></article>
+    <article class="mode"><img src="media/app-tournament.webp" width="596" height="1240" loading="lazy" alt="6-player table screen: six players, minutes left, ranked on the Desk Score with @diamond_hands in first."><h3>6-player table</h3><p>Starts the moment six players join and runs 10 minutes.</p></article>
+    <article class="mode"><img src="media/app-ghost.webp" width="596" height="1240" loading="lazy" alt="Ghost match screen at 3:07 AM: @fully_vested beats the ghost of @lunch_larry 6 to 5 on the same stretch."><h3>Ghost match</h3><p>Replay a stretch of market someone else already played, and compare scores. Even at 3 AM.</p></article>
+    <article class="mode"><img src="media/app-flight.webp" width="596" height="1240" loading="lazy" alt="Flight mode preview: a rocket rides the live bitcoin price line, headline asteroids fly in, and a big Eject button."><h3>Flight mode <small>PREVIEW</small></h3><p>Your rocket rides the live price line, and its trail is the chart. Headlines fly in as asteroids before the price lurches. Eject early to keep part of your result.</p></article>
+    <article class="mode"><img src="media/app-nailit.webp" width="596" height="1240" loading="lazy" alt="Nail it preview: guesses for the bitcoin price 30 seconds out, @cope_capital closest."><h3>Nail it <small>PREVIEW</small></h3><p>Guess the exact price 30 seconds out. Closest guess wins.</p></article>
+  </div>
+</section>
+</main>
+
+<style>
+.close { padding: 72px 0 64px; border-top: 1px solid var(--line); }
+.close .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: end; }
+.close p.big { font: 400 clamp(48px, 8vw, 112px)/.95 var(--display); }
+.close p.big span { color: var(--green); }
+.close .how p { color: var(--muted); }
+.close .how p + p { margin-top: 12px; }
+.close .how b { color: var(--ink); }
+footer { color: var(--muted); font-size: 14px; padding: 0 0 40px; }
+@media (max-width: 860px) { .close .wrap { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<section class="close">
+  <div class="wrap">
+    <p class="big">Out-call the group chat. <span>Make the Finals.</span></p>
+    <div class="how">
+      <p><b>Waitlist first.</b> Everyone on it gets in on launch day for the free beta.</p>
+      <p><b>Every beta player is a Founder,</b> with a permanent badge. Seasons and Finals run in the beta for titles.</p>
+      <p><b>Free to play.</b> Climb the ranks, make the Finals, win and then cash out. iPhone first. 18+.</p>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><p>Quarter Zip is for ages 18 and over. Rules, privacy policy and terms will be posted here before launch.</p></div></footer>
+
+<script>
+{
+  // Turn the waitlist on once the sign-up endpoint and privacy.html are live.
+  // The endpoint takes POST {"email", "state", "ref", "website"} ("website" is a spam trap) and answers {"invite": "CODE"}.
+  const SIGNUP_API = "";
+
+  const TAPE = [["VESTED", 2.4], ["BONUS", 8.8], ["ICED", 1.8], ["NGMI", -6.9], ["COPE", -3.1], ["QZIP", 100], ["PAPER", -4.4],
+    ["FOMO", 12.0], ["GRASS", -9.9], ["ALPHA", Infinity], ["REKT", -8.0], ["BRUNCH", -0.7], ["LFG", 4.2], ["BAGS", -2.2]];
+  const cell = ([s, v]) => `<span>${s} <i class="${v < 0 ? "dn" : "up"}">${v < 0 ? "▼" : "▲"} ${v === Infinity ? "+INF" : (v > 0 ? "+" : "") + v.toFixed(1) + "%"}</i></span>`;
+  const once = TAPE.map(cell).join("");
+  document.getElementById("tape").innerHTML = once + once;
+
+  const form = document.getElementById("join");
+  if (SIGNUP_API) {
+    form.hidden = false;
+    document.getElementById("drop-soon").hidden = true;
+  }
+  const ref = new URLSearchParams(location.search).get("ref") || "";
+  const status = form.querySelector(".status");
+  const button = form.querySelector("button");
+  const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    const state = form.state.value;
+    status.className = "status";
+    if (!EMAIL.test(email)) { status.textContent = "Enter an email address like you@email.com."; status.classList.add("err"); form.email.focus(); return; }
+    if (!state) { status.textContent = "Choose your state."; status.classList.add("err"); form.state.focus(); return; }
+    button.disabled = true;
+    status.textContent = "Sending...";
+    fetch(SIGNUP_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, state, ref, website: form.website.value }) })
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+      .then((d) => {
+        form.hidden = true;
+        document.getElementById("joined").hidden = false;
+        const url = new URL(location.pathname, location.origin);
+        if (d && d.invite) url.searchParams.set("ref", String(d.invite));
+        document.getElementById("invite-url").value = url.href;
+      })
+      .catch(() => { status.textContent = "Couldn't reach the sign-up. Try again in a minute."; status.classList.add("err"); })
+      .finally(() => { button.disabled = false; });
+  });
+  document.getElementById("copy").addEventListener("click", (e) => {
+    const v = document.getElementById("invite-url").value;
+    navigator.clipboard.writeText(v).then(() => { e.target.textContent = "Copied"; }, () => { document.getElementById("invite-url").select(); });
+  });
+
+  const strip = document.getElementById("strip");
+  const step = (dir) => {
+    const card = strip.querySelector(".mode");
+    const by = card ? card.getBoundingClientRect().width + 28 : 288;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    strip.scrollBy({ left: dir * by, behavior: still ? "auto" : "smooth" });
+  };
+  document.getElementById("prev").addEventListener("click", () => step(-1));
+  document.getElementById("next").addEventListener("click", () => step(1));
+  strip.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  });
+
+  // The still shows until media/qz-landscape.mp4 is in the repo, then the video takes its place.
+  fetch("media/qz-landscape.mp4", { method: "HEAD" })
+    .then((r) => {
+      if (!r.ok) return;
+      document.getElementById("qz-video").hidden = false;
+      document.getElementById("qz-still").hidden = true;
+      document.getElementById("film-note").hidden = true;
+    })
+    .catch(() => {});
+}
+</script>
+</body>
+</html>
